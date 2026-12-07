@@ -1,0 +1,19 @@
+JARVIS TELEFON UYGULAMASI (bağımsız Android projesi)
+====================================================
+Bu klasör APK'nın KAYNAK KODUDUR. APK'yı sen üretirsin (ücretsiz, ~5 dakika):
+
+YOL A - GitHub (bilgisayara bir şey kurmadan)
+ 1) github.com'da ücretsiz hesap aç, "New repository" ile boş bir depo oluştur.
+ 2) Bu klasörün İÇİNDEKİ her şeyi (.github klasörü dahil) depoya yükle ("uploading an existing file").
+ 3) Depoda Actions sekmesi -> "JARVIS APK" -> Run workflow.
+ 4) Bitince çalışmanın altındaki "JARVIS-APK" dosyasını indir, zip'ten çıkan .apk'yı telefona at, kur
+    ("bilinmeyen kaynaklardan yüklemeye izin ver" gerekir).
+
+YOL B - Android Studio
+ Android Studio ile bu klasörü aç -> Build > Build APK(s).
+
+İlk açılışta: Gemini API anahtarını sorar (aistudio.google.com/apikey), kamera+mikrofon izni BİR KEZ istenir.
+Bilgisayara bağlanma isteğe bağlıdır: PC'deki "telefon panelini aç" QR'ını uygulamadaki ▣ tuşuyla okut.
+
+NOT: Bu kod bu ortamda DERLENİP telefonda denenemedi (burada Android SDK ve internet yok).
+Arayüz tarayıcıda test edildi; Kotlin tarafı ilk derlemede küçük bir hata verirse hata metnini bana gönder.

@@ -1,0 +1,18 @@
+JARVIS 8.1 TELEFON (Android) - KAYNAK KODU
+==========================================
+Hazir APK ayri dosya olarak verildi: JARVIS-8.1-Telefon.apk
+Bu klasor o APK'nin kaynak kodudur; degisiklik yapmak istersen NASIL-DERLENIR.txt'ye bak.
+
+KURULUM
+ 1) APK'yi telefona at, dokun, "bilinmeyen kaynak" iznini ver, kur.
+ 2) Ac, Gemini API anahtarini yaz (aistudio.google.com/apikey), DOGRULA VE BASLAT.
+ 3) Izin pencerelerine "Izin ver" de. Ardindan acilan TELEFON YETKILERI ekraninda
+    her satira bir kez dokunup ilgili ozel yetkiyi ac (Android bunlari yalnizca elle actirir).
+    Android 13+: Erisilebilirlik gri gorunurse UYGULAMA BILGISI > uc nokta >
+    "Kisitlanmis ayarlara izin ver".
+
+DOSYALAR
+ app/src/main/assets/index.html  : arayuz, ses, kamera, 3B
+ app/src/main/assets/tools.js    : JARVIS'in beyni ve 83 arac
+ app/src/main/java/.../PhoneTools.kt : telefon araclari (arama, SMS, dosya, ayar...)
+ app/src/main/java/.../Services.kt   : ekran kontrolu, bildirim okuma, hatirlatici

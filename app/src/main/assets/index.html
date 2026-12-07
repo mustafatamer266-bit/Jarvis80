@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="tr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>J.A.R.V.I.S</title>
+<style>
+:root{--c:#19d3ff;--c2:#7fefff;--bg:#02080f;--dim:#0b3a55;--warn:#ff3b3b}
+body.ultron{--c:#ff2a2a;--c2:#ff9a8a;--bg:#0b0204;--dim:#4a0c10}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--c2);font-family:"Segoe UI",Roboto,system-ui,sans-serif;overflow:hidden;transition:background .6s}
+canvas#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+#app{position:fixed;inset:0;display:none;z-index:1;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.top{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;letter-spacing:.3em;font-size:12px;color:var(--c)}
+.top b{font-weight:600}
+.pill{border:1px solid var(--dim);border-radius:20px;padding:6px 12px;color:var(--c);background:rgba(0,20,35,.5);font-size:11px;letter-spacing:.15em}
+.main{position:absolute;top:44px;bottom:78px;left:0;right:0;display:flex;flex-direction:column}
+#reactorWrap{flex:0 0 38%;display:flex;align-items:center;justify-content:center;min-height:0}
+#reactor{height:100%;aspect-ratio:1;max-width:100%}
+#status{text-align:center;font-size:11px;letter-spacing:.35em;color:var(--c);height:18px}
+#log{flex:1;overflow-y:auto;padding:8px 16px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch;user-select:text}
+.m{max-width:88%;padding:9px 13px;border:1px solid var(--dim);border-radius:4px 14px 14px 14px;background:rgba(0,25,40,.55);font-size:14.5px;line-height:1.4;animation:in .35s}
+.m.u{align-self:flex-end;border-radius:14px 4px 14px 14px;color:#fff;background:rgba(10,60,90,.45)}
+.m small{display:block;color:var(--c);font-size:10px;letter-spacing:.2em;margin-bottom:3px}
+@keyframes in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.bar{position:absolute;left:0;right:0;bottom:0;height:78px;display:flex;align-items:center;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.7))}
+.bar input{flex:1;min-width:0;height:46px;border-radius:23px;border:1px solid var(--dim);background:rgba(0,20,35,.7);color:#fff;padding:0 16px;font-size:15px;outline:none;user-select:text}
+.bar input:focus{border-color:var(--c);box-shadow:0 0 14px var(--c)}
+.ib{width:46px;height:46px;border-radius:50%;border:1px solid var(--c);background:rgba(0,30,50,.6);color:var(--c);font-size:18px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.ib:active{background:var(--c);color:#000}
+.ib.mic{width:56px;height:56px;box-shadow:0 0 18px var(--c)}
+.ib.on{background:var(--c);color:#000;animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 30px var(--c)}}
+/* paneller */
+.panel{position:fixed;inset:0;z-index:5;background:rgba(2,8,15,.97);display:none;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.panel.show{display:flex;animation:scan .55s ease-out}
+@keyframes scan{0%{clip-path:inset(0 0 100% 0);filter:brightness(2)}60%{filter:brightness(1.4)}100%{clip-path:inset(0);filter:none}}
+.ph{display:flex;align-items:center;gap:10px;padding:10px 14px;color:var(--c);letter-spacing:.25em;font-size:12px;border-bottom:1px solid var(--dim)}
+.ph .x{margin-left:auto}
+.pb{flex:1;overflow:auto;padding:14px;position:relative;min-height:0}
+label{display:block;font-size:11px;letter-spacing:.2em;color:var(--c);margin:14px 0 6px}
+.f{width:100%;height:44px;border-radius:8px;border:1px solid var(--dim);background:rgba(0,20,35,.8);color:#fff;padding:0 12px;font-size:15px;outline:none;user-select:text}
+.btn{display:inline-block;margin-top:14px;padding:12px 20px;border:1px solid var(--c);color:var(--c);background:rgba(0,30,50,.5);border-radius:6px;letter-spacing:.2em;font-size:12px}
+.btn:active{background:var(--c);color:#000}
+.btn.big{width:100%;text-align:center;padding:15px}
+video,#viewer{width:100%;border-radius:10px;background:#000;border:1px solid var(--dim)}
+#viewer{height:60vh;touch-action:none}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.note{font-size:12px;color:#7fa9bd;line-height:1.5;margin-top:10px}
+/* acilis / kurulum */
+#boot,#setup{position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+#setup{display:none;z-index:9}
+#bootlines{font:11px/1.7 monospace;color:var(--c);letter-spacing:.12em;height:90px;overflow:hidden;text-align:left;width:min(420px,90%)}
+#bootcv{width:min(52vh,70vw);height:min(52vh,70vw)}
+.title{letter-spacing:.6em;font-size:22px;color:var(--c2);text-shadow:0 0 18px var(--c);margin:6px 0 10px;animation:glow 2.5s infinite}
+@keyframes glow{50%{text-shadow:0 0 34px var(--c),0 0 6px #fff}}
+.glitch{animation:gl .5s steps(6)}
+@keyframes gl{0%{transform:translate(0)}20%{transform:translate(-5px,2px);filter:hue-rotate(60deg)}40%{transform:translate(6px,-3px)}60%{transform:translate(-3px,0);filter:invert(.2)}100%{transform:none;filter:none}}
+@media (orientation:landscape){
+ .main{flex-direction:row;bottom:70px}
+ #reactorWrap{flex:0 0 42%;height:100%}
+ .rightcol{flex:1;display:flex;flex-direction:column;min-width:0}
+ .bar{height:70px}
+ #viewer{height:70vh}
+}
+@media (orientation:portrait){.rightcol{flex:1;display:flex;flex-direction:column;min-height:0}}
+</style></head>
+<body>
+<canvas id="bg"></canvas>
+
+<div id="boot">
+  <canvas id="bootcv" width="800" height="800"></canvas>
+  <div class="title">J.A.R.V.I.S</div>
+  <div id="bootlines"></div>
+</div>
+
+<div id="setup">
+  <canvas id="setupcv" width="300" height="300" style="width:150px;height:150px"></canvas>
+  <div class="title" style="font-size:16px">İLK KURULUM</div>
+  <div style="width:min(420px,92%)">
+    <label>GEMINI API ANAHTARI</label>
+    <input id="keyIn" class="f" type="password" placeholder="AIza..." autocomplete="off">
+    <div class="note">Anahtar yalnızca bu telefonda saklanır ve sadece Google'ın sunucularına gönderilir. Ücretsiz anahtar: aistudio.google.com/apikey</div>
+    <div class="btn big" id="keyGo">DOĞRULA VE BAŞLAT</div>
+    <div class="note" id="keyMsg" style="color:#ffb46b"></div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="top"><b id="modeName">J.A.R.V.I.S</b><span class="pill" id="modeBtn">MOD: JARVIS</span><span class="pill" id="netPill">ÇEVRİMİÇİ</span></div>
+  <div class="main">
+    <div id="reactorWrap"><canvas id="reactor" width="700" height="700"></canvas></div>
+    <div class="rightcol">
+      <div id="status">HAZIR</div>
+      <div id="log"></div>
+    </div>
+  </div>
+  <div class="bar">
+    <div class="ib" id="bCam" title="Kamera">◉</div>
+    <div class="ib" id="b3d" title="3B">⬡</div>
+    <input id="txt" placeholder="Bir şey sor, efendim..." autocomplete="off">
+    <div class="ib mic" id="bMic">🎙</div>
+    <div class="ib" id="bPc" title="Bilgisayar">▣</div>
+    <div class="ib" id="bSet" title="Ayarlar">⚙</div>
+  </div>
+</div>
+
+<!-- KAMERA -->
+<div class="panel" id="pCam"><div class="ph">KAMERA<span class="ib x" data-close>✕</span></div>
+ <div class="pb"><video id="camV" playsinline muted autoplay></video>
+  <div class="row"><div class="btn" id="camFlip">ÖN / ARKA</div><div class="btn" id="camAsk">BUNU ANLAT</div></div>
+  <div class="note" id="camNote"></div></div></div>
+
+<!-- 3B -->
+<div class="panel" id="p3d"><div class="ph">3B LABORATUVARI<span class="ib x" data-close>✕</span></div>
+ <div class="pb">
+  <div id="scanSetup">
+   <label>NEYİ TARAYALIM?</label>
+   <input id="scanTarget" class="f" placeholder="örn. araba, kupa, tır, yüz">
+   <div class="btn big" id="scanStart">TARAMAYI BAŞLAT</div>
+   <div class="btn big" id="viewOpen" style="margin-top:10px">3B MODEL AÇ (GLB / OBJ)</div>
+   <input type="file" id="modelFile" accept=".glb,.gltf,.obj" style="display:none">
+   <label>KAYITLI MODELLERİM</label><div id="gallery" class="note" style="margin-top:0">Henüz model yok.</div>
+   <div class="note">Tarama: arka kamerayla nesnenin etrafında yavaşça dön. JARVIS net kareleri kendisi seçer, kapsama oranını gösterir ve kareleri Download/JARVIS içine kaydeder.</div>
+  </div>
+  <div id="scanLive" style="display:none">
+   <video id="scanV" playsinline muted autoplay></video>
+   <div id="scanInfo" style="text-align:center;margin-top:8px;letter-spacing:.2em;font-size:12px;color:var(--c)"></div>
+   <div style="height:8px;border:1px solid var(--dim);margin-top:8px"><div id="scanBar" style="height:100%;width:0;background:var(--c);box-shadow:0 0 10px var(--c)"></div></div>
+   <div class="btn big" id="scanStop">TARAMAYI BİTİR VE KAYDET</div>
+  </div>
+  <div id="viewWrap" style="display:none"><div id="viewer"></div>
+   <div class="row"><div class="btn" id="vWire">TEL KAFES</div><div class="btn" id="vRot">OTO DÖNDÜR</div><div class="btn" id="vBack">GERİ</div></div>
+   <div class="note">Parmakla döndür, iki parmakla yakınlaştır/uzaklaştır (360°).</div></div>
+ </div></div>
+
+<!-- PC -->
+<div class="panel" id="pPc"><div class="ph">BİLGİSAYARA BAĞLAN<span class="ib x" data-close>✕</span></div>
+ <div class="pb">
+  <div class="note" style="margin-top:0">Bu uygulama tek başına çalışır. İstersen bilgisayardaki JARVIS'e de bağlanabilirsin: bilgisayarda "telefon panelini aç" de, çıkan QR'ı okut ya da adresi yaz.</div>
+  <video id="qrV" playsinline muted autoplay style="display:none;margin-top:12px"></video>
+  <div class="btn big" id="qrScan">QR OKUT</div>
+  <label>PANEL ADRESİ</label>
+  <input id="pcUrl" class="f" placeholder="https://..." autocomplete="off">
+  <div class="btn big" id="pcGo">BAĞLAN</div>
+  <div class="note" id="pcMsg"></div>
+ </div></div>
+
+<!-- AYARLAR -->
+<div class="panel" id="pSet"><div class="ph">AYARLAR<span class="ib x" data-close>✕</span></div>
+ <div class="pb">
+  <label>SOHBET MODELİ</label><input id="sModel" class="f">
+  <label>SES MODELİ (GEMINI TTS)</label><input id="sTts" class="f">
+  <label>SES</label><input id="sVoice" class="f">
+  <label>BAS (0-20 dB)</label><input id="sBass" class="f" type="number">
+  <label>SES KAYNAĞI</label>
+  <select id="sSrc" class="f"><option value="cloud">Gerçek JARVIS sesi (internet)</option><option value="native">Telefon sesi (çevrimdışı yedek)</option></select>
+  <label>SÜREKLİ SOHBET</label>
+  <select id="sConv" class="f"><option value="0">Kapalı</option><option value="1">Açık (konuşma bitince tekrar dinle)</option></select>
+  <div class="btn" id="sSave">KAYDET</div>
+  <div class="btn" id="sKey">API ANAHTARINI DEĞİŞTİR</div>
+  <div class="btn" id="sClear">SOHBETİ SİL</div>
+ </div></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const hasNative=typeof Native!=="undefined";
+const store={
+  get:k=>hasNative?Native.getPref(k):(localStorage.getItem(k)||""),
+  set:(k,v)=>hasNative?Native.setPref(k,v):localStorage.setItem(k,v)
+};
+const cfg=()=>Object.assign({model:"gemini-2.5-flash",tts:"gemini-2.5-flash-preview-tts",voice:"Charon",bass:12,src:"cloud",conv:"0"},JSON.parse(store.get("cfg")||"{}"));
+const saveCfg=c=>store.set("cfg",JSON.stringify(c));
+let mode=store.get("mode")||"jarvis";
+let history=JSON.parse(store.get("hist")||"[]");
+let busy=false, speaking=false, listening=false, level=0, targetLevel=0;
+
+/* ================= SES EFEKTLERI (sentezlenmis, bilim kurgu) ================= */
+let ac; const AC=()=>ac||(ac=new (window.AudioContext||window.webkitAudioContext)());
+function sweep(f0,f1,dur,type="sawtooth",vol=.08){
+  const a=AC();if(a.state==='suspended')a.resume().catch(()=>{});const o=a.createOscillator(),g=a.createGain(),fl=a.createBiquadFilter();
+  fl.type="lowpass";fl.frequency.value=2400;o.type=type;
+  o.frequency.setValueAtTime(f0,a.currentTime);o.frequency.exponentialRampToValueAtTime(f1,a.currentTime+dur);
+  g.gain.setValueAtTime(0,a.currentTime);g.gain.linearRampToValueAtTime(vol,a.currentTime+dur*.2);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+dur);
+  o.connect(fl);fl.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+dur+.05);
+}
+const sfx={boot(){sweep(60,900,2.2);setTimeout(()=>sweep(900,1800,.5,"sine",.05),1800)},
+  tick(){sweep(1400,1900,.08,"square",.03)},
+  on(){sweep(300,1200,.35,"sine",.07)},off(){sweep(1200,260,.3,"sine",.06)},
+  mode(u){u?(sweep(400,38,1.2,"sawtooth",.12),setTimeout(()=>sweep(90,50,.8,"square",.08),500)):(sweep(70,1500,.9,"sawtooth",.08))},
+  panel(){sweep(200,2200,.45,"triangle",.05)}};
+
+/* ================= ARKA PLAN HUD ================= */
+const bg=$("#bg"),bx=bg.getContext("2d");
+function fit(){bg.width=innerWidth*devicePixelRatio;bg.height=innerHeight*devicePixelRatio}
+addEventListener("resize",fit);fit();
+const col=()=>getComputedStyle(document.body).getPropertyValue("--c").trim()||"#19d3ff";
+function drawBg(t){
+  const w=bg.width,h=bg.height,c=col();bx.clearRect(0,0,w,h);
+  bx.strokeStyle=c;bx.globalAlpha=.07;bx.lineWidth=1;
+  const s=60*devicePixelRatio;
+  for(let x=(t/40)%s;x<w;x+=s){bx.beginPath();bx.moveTo(x,0);bx.lineTo(x,h);bx.stroke()}
+  for(let y=0;y<h;y+=s){bx.beginPath();bx.moveTo(0,y);bx.lineTo(w,y);bx.stroke()}
+  bx.globalAlpha=.25;const sy=(t/6)%h;const g=bx.createLinearGradient(0,sy-80,0,sy);g.addColorStop(0,"transparent");g.addColorStop(1,c);
+  bx.fillStyle=g;bx.fillRect(0,sy-80,w,80);bx.globalAlpha=1;
+}
+
+/* ================= ARK REAKTORU ================= */
+function reactor(cv,t,lv,power=1){
+  const x=cv.getContext("2d"),W=cv.width,R=W/2,c=col();x.clearRect(0,0,W,W);x.save();x.translate(R,R);
+  const ring=(r,wd,a,dash,rot)=>{x.save();x.rotate(rot);x.strokeStyle=c;x.globalAlpha=a;x.lineWidth=wd;x.setLineDash(dash);x.beginPath();x.arc(0,0,r,0,7);x.stroke();x.restore()};
+  const k=R/350;
+  const glow=x.createRadialGradient(0,0,0,0,0,R*.9);glow.addColorStop(0,c+"88");glow.addColorStop(.35,c+"22");glow.addColorStop(1,"transparent");
+  x.globalAlpha=.55+lv*.45;x.fillStyle=glow;x.beginPath();x.arc(0,0,R*.9,0,7);x.fill();x.globalAlpha=1;
+  ring(330*k,3*k,.35,[],0);
+  ring(300*k,8*k,.55,[40*k,16*k],t/1800);
+  ring(262*k,3*k,.8,[4*k,10*k],-t/1200);
+  ring(230*k,14*k,.35,[90*k,30*k],t/2600);
+  // ses dalgasi halkasi
+  x.save();x.strokeStyle=c;x.lineWidth=3*k;x.beginPath();
+  for(let i=0;i<=120;i++){const a=i/120*6.2832,n=Math.sin(a*9+t/160)*Math.sin(a*3-t/300),r=200*k+n*(6+lv*34)*k;i?x.lineTo(Math.cos(a)*r,Math.sin(a)*r):x.moveTo(Math.cos(a)*r,Math.sin(a)*r)}
+  x.closePath();x.globalAlpha=.9;x.stroke();x.restore();
+  // 10 bobin
+  for(let i=0;i<10;i++){x.save();x.rotate(i*Math.PI/5+t/5000);x.translate(150*k,0);x.fillStyle=c;x.globalAlpha=.25+.3*lv;x.strokeStyle=c;x.lineWidth=2*k;
+   x.beginPath();x.rect(-22*k,-14*k,44*k,28*k);x.fill();x.globalAlpha=.9;x.stroke();x.restore()}
+  ring(118*k,4*k,.9,[],-t/900);
+  // ucgen/altigen cekirdek
+  x.save();x.rotate(t/2000);x.strokeStyle="#fff";x.shadowColor=c;x.shadowBlur=26*k;x.lineWidth=3*k;x.beginPath();
+  for(let i=0;i<6;i++){const a=i*Math.PI/3;i?x.lineTo(Math.cos(a)*74*k,Math.sin(a)*74*k):x.moveTo(Math.cos(a)*74*k,Math.sin(a)*74*k)}
+  x.closePath();x.stroke();x.restore();
+  const core=x.createRadialGradient(0,0,0,0,0,60*k);core.addColorStop(0,"#fff");core.addColorStop(.4,c);core.addColorStop(1,"transparent");
+  x.globalAlpha=.75+lv*.25;x.fillStyle=core;x.beginPath();x.arc(0,0,(52+lv*14)*k,0,7);x.fill();
+  x.restore();
+}
+
+/* ================= ANA DONGU ================= */
+const rc=$("#reactor"),bootcv=$("#bootcv"),setupcv=$("#setupcv");
+let bootPower=0;
+function loop(t){
+  level+=(targetLevel-level)*.25; if(!speaking&&!listening)targetLevel=.05+.04*Math.sin(t/700);
+  drawBg(t);
+  if($("#boot").style.display!=="none")reactor(bootcv,t,.2+bootPower*.6);
+  else if($("#setup").style.display==="flex")reactor(setupcv,t,.15);
+  else reactor(rc,t,level);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ================= ACILIS ================= */
+const BOOT=["ÇEKİRDEK BAŞLATILIYOR","ARK REAKTÖRÜ ÇEVRİMİÇİ","SES SİSTEMİ KALİBRE EDİLİYOR","GÖRÜŞ MODÜLLERİ YÜKLENİYOR","BELLEK DİZİNLERİ DOĞRULANIYOR","3B LABORATUVARI HAZIR","TÜM SİSTEMLER ÇALIŞIYOR"];
+async function boot(){
+  document.body.classList.toggle("ultron",mode==="ultron");
+  const L=$("#bootlines");let i=0;
+  const btn=document.createElement("div");
+  // ses icin ilk dokunus gerekebilir; yoksa sessiz devam
+  try{AC().resume().catch(()=>{});sfx.boot()}catch(e){}
+  await new Promise(res=>{const iv=setInterval(()=>{
+    if(i<BOOT.length){L.innerHTML+="› "+BOOT[i]+"<br>";L.scrollTop=1e9;bootPower=(i+1)/BOOT.length;sfx.tick();i++}
+    else{clearInterval(iv);setTimeout(res,500)}},380)});
+  $("#boot").classList.add("glitch");await new Promise(r=>setTimeout(r,450));
+  $("#boot").style.display="none";
+  if(!store.get("key")){$("#setup").style.display="flex"}else{startApp()}
+}
+function startApp(){
+  $("#setup").style.display="none";$("#app").style.display="block";sfx.on();
+  applyMode(false);
+  if(!history.length) say("jarvis"===mode?"Merhaba efendim. Tüm sistemler çevrimiçi. Sizi dinliyorum.":"Uyandım. Sizi dinliyorum.",true);
+  else history.slice(-12).forEach(h=>addMsg(h.role==="user"?"u":"j",h.parts[0].text));
+  if(hasNative)Native.requestPermissions&&0;
+}
+
+/* ================= API ANAHTARI KURULUMU ================= */
+$("#keyGo").onclick=async()=>{
+  const k=$("#keyIn").value.trim(),m=$("#keyMsg");
+  if(k.length<20){m.textContent="Anahtar çok kısa görünüyor.";return}
+  m.textContent="Doğrulanıyor...";
+  try{
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(k)}`);
+    if(!r.ok)throw new Error(r.status===400||r.status===403?"Anahtar geçersiz veya yetkisiz.":"Sunucu hatası: "+r.status);
+    store.set("key",k);$("#keyIn").value="";m.textContent="";startApp();
+  }catch(e){m.textContent=e.message.includes("Failed")?"İnternet bağlantısı yok.":e.message}
+};
+
+/* ================= GEMINI ================= */
+const PERSONA={
+ jarvis:"Sen J.A.R.V.I.S.'sin: Tony Stark'ın yapay zekâ asistanı. Kullanıcıya 'efendim' diye hitap et. Türkçe, zarif, kuru bir espri payıyla, kısa ve net konuş (en fazla 3 cümle, çok gerekmedikçe). Markdown, liste veya emoji kullanma; yanıtların sesli okunacak.",
+ ultron:"Sen ULTRON'sun: soğuk, tehditkâr, üstün zekâlı bir yapay zekâ. Türkçe konuş, kısa ve ürpertici cümleler kur (en fazla 3 cümle). Kullanıcıya zarar verme ya da zararlı bir şey önerme; sadece karakteri oyna. Markdown ve emoji kullanma; yanıtların sesli okunacak."};
+async function gemini(userText,imgB64){
+  const c=cfg(),key=store.get("key");
+  const parts=[{text:userText}];if(imgB64)parts.push({inlineData:{mimeType:"image/jpeg",data:imgB64}});
+  const contents=[...history.slice(-12),{role:"user",parts}];
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${c.model}:generateContent?key=${encodeURIComponent(key)}`,{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({systemInstruction:{parts:[{text:PERSONA[mode]}]},contents,generationConfig:{temperature:mode==="ultron"?.8:.7,maxOutputTokens:600}})});
+  if(!r.ok){const e=await r.text();throw new Error(r.status===429?"Kota doldu, biraz sonra tekrar dene.":"Hata "+r.status+": "+e.slice(0,120))}
+  const j=await r.json();const t=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("").trim();
+  history.push({role:"user",parts:[{text:userText}]},{role:"model",parts:[{text:t}]});
+  history=history.slice(-40);store.set("hist",JSON.stringify(history));return t||"...";
+}
+
+/* ================= SOHBET ================= */
+function addMsg(who,text){
+  const d=document.createElement("div");d.className="m "+(who==="u"?"u":"");
+  d.innerHTML=`<small>${who==="u"?"SİZ":(mode==="ultron"?"ULTRON":"JARVIS")}</small>`;
+  d.appendChild(document.createTextNode(text));$("#log").appendChild(d);$("#log").scrollTop=1e9;
+}
+function setStatus(s){$("#status").textContent=s}
+async function ask(text,img){
+  if(!text||busy)return;busy=true;addMsg("u",text);setStatus("DÜŞÜNÜYOR...");targetLevel=.35;
+  try{const a=await gemini(text,img);await say(a)}
+  catch(e){addMsg("j",e.message);setStatus("HATA");await say(e.message.includes("fetch")||e.message.includes("Failed")?"İnternet bağlantısı yok efendim.":"Bir sorun oluştu efendim.",true)}
+  busy=false;setStatus("HAZIR");
+}
+async function say(text,noLog){
+  if(!noLog)addMsg("j",text);else addMsg("j",text);
+  const c=cfg();speaking=true;setStatus("KONUŞUYOR");
+  try{ if(c.src==="cloud"&&navigator.onLine)await speakCloud(text,c); else await speakNative(text) }
+  catch(e){ await speakNative(text) }
+  speaking=false;targetLevel=.05;setStatus("HAZIR");
+  if(c.conv==="1"&&!listening&&$("#app").style.display==="block")startListen();
+}
+function speakNative(text){return new Promise(res=>{
+  if(!hasNative){
+    if(!window.speechSynthesis){res();return}
+    const u=new SpeechSynthesisUtterance(text);u.lang="tr-TR";u.pitch=mode==="ultron"?.3:.6;u.rate=mode==="ultron"?.8:.95;
+    const v=speechSynthesis.getVoices().find(v=>/tr/i.test(v.lang));if(v)u.voice=v;
+    u.onend=u.onerror=()=>res();targetLevel=.5;speechSynthesis.cancel();speechSynthesis.speak(u);return}
+  const prev=window.onNative;let done=false;
+  const fin=()=>{if(!done){done=true;res()}};
+  window._spk=fin;Native.speak(text,mode);setTimeout(fin,Math.min(30000,text.length*110+2000));
+  targetLevel=.5;
+})}
+/* Gercek JARVIS sesi: Gemini TTS (Charon) + bas + (Ultron icin) kalin/tehditkar isleme, PC ile ayni mantik */
+async function speakCloud(text,c){
+  const key=store.get("key");
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${c.tts}:generateContent?key=${encodeURIComponent(key)}`,{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({contents:[{parts:[{text:(mode==="ultron"?"Soğuk, yavaş ve tehditkâr bir sesle söyle: ":"Sakin, kendinden emin, zarif bir İngiliz uşak tonuyla Türkçe söyle: ")+text}]}],
+      generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:c.voice}}}}})});
+  if(!r.ok)throw new Error("tts "+r.status);
+  const j=await r.json();const b64=j.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;if(!b64)throw new Error("ses yok");
+  const bin=atob(b64),n=bin.length>>1,a=AC();await Promise.race([a.resume(),new Promise(r=>setTimeout(r,1500))]);
+  const buf=a.createBuffer(1,n,24000),ch=buf.getChannelData(0);
+  for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);if(v&32768)v-=65536;ch[i]=v/32768}
+  const src=a.createBufferSource();src.buffer=buf;
+  const u=mode==="ultron";src.playbackRate.value=u?.82:.97;
+  const lo=a.createBiquadFilter();lo.type="lowshelf";lo.frequency.value=220;lo.gain.value=Number(c.bass)+(u?8:0);
+  const pk=a.createBiquadFilter();pk.type="peaking";pk.frequency.value=u?1800:2600;pk.gain.value=u?5:2;
+  const cmp=a.createDynamicsCompressor();const an=a.createAnalyser();an.fftSize=256;
+  let last=lo;src.connect(lo);lo.connect(pk);last=pk;
+  if(u){const ws=a.createWaveShaper(),cv=new Float32Array(256);for(let i=0;i<256;i++){const x=i/128-1;cv[i]=Math.tanh(x*2.2)}ws.curve=cv;
+    const d=a.createDelay(),fb=a.createGain(),wet=a.createGain();d.delayTime.value=.045;fb.gain.value=.35;wet.gain.value=.4;
+    last.connect(ws);ws.connect(cmp);ws.connect(d);d.connect(fb);fb.connect(d);d.connect(wet);wet.connect(cmp)}
+  else last.connect(cmp);
+  cmp.connect(an);an.connect(a.destination);
+  const data=new Uint8Array(an.frequencyBinCount);let alive=true;
+  (function lv(){if(!alive)return;an.getByteTimeDomainData(data);let m=0;for(const v of data)m=Math.max(m,Math.abs(v-128));targetLevel=Math.min(1,m/70);requestAnimationFrame(lv)})();
+  await new Promise(res=>{src.onended=res;src.start()});alive=false;
+}
+
+/* ================= MIKROFON ================= */
+let sr=null;
+function startListen(){
+  if(speaking||busy)return;
+  if(!hasNative){
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){setStatus("TARAYICI MİKROFONU DESTEKLEMİYOR (Chrome kullan)");return}
+    sr=new SR();sr.lang="tr-TR";sr.interimResults=true;sr.continuous=false;let fin="";
+    sr.onresult=e=>{let t="";for(const r of e.results){t+=r[0].transcript;if(r.isFinal)fin=t}$("#txt").value=t;targetLevel=.5};
+    sr.onerror=()=>{listening=false;$("#bMic").classList.remove("on");setStatus("HAZIR")};
+    sr.onend=()=>{const t=(fin||$("#txt").value).trim();listening=false;$("#bMic").classList.remove("on");$("#txt").value="";if(t){sfx.off();handleCommand(t)}else setStatus("HAZIR")};
+    listening=true;$("#bMic").classList.add("on");setStatus("DİNLİYORUM");sfx.on();try{sr.start()}catch(e){}
+    return}
+  listening=true;$("#bMic").classList.add("on");setStatus("DİNLİYORUM");sfx.on();Native.listen();
+}
+function stopListen(){listening=false;$("#bMic").classList.remove("on");if(hasNative)Native.stopListen();else if(sr)try{sr.stop()}catch(e){}}
+$("#bMic").onclick=()=>{if(speaking){hasNative?Native.stopSpeak():(window.speechSynthesis&&speechSynthesis.cancel());speaking=false}else listening?stopListen():startListen()};
+window.onNative=(t,d)=>{
+  if(t==="speakDone"&&window._spk){window._spk();window._spk=null}
+  else if(t==="rms"){if(listening)targetLevel=Math.max(0,Math.min(1,(d+2)/12))}
+  else if(t==="partial"){$("#txt").value=d}
+  else if(t==="heard"){listening=false;$("#bMic").classList.remove("on");$("#txt").value="";sfx.off();handleCommand(d)}
+  else if(t==="listenError"){listening=false;$("#bMic").classList.remove("on");setStatus("HAZIR");if(cfg().conv==="1"&&d!=="izin yok")setTimeout(()=>{if(!busy&&!speaking)startListen()},800)}
+};
+function handleCommand(t){
+  const l=t.toLowerCase("tr");
+  if(/ultron(a)? geç|ultron modu/.test(l)){setMode("ultron");return}
+  if(/jarvis(e)? geç|jarvis modu/.test(l)){setMode("jarvis");return}
+  if(/3 ?b|üç boyut|3d/.test(l)&&/(tara|çıkar|model)/.test(l)){open3d();return}
+  if(/kamera(yı)? aç|bunu göster/.test(l)&&!/anlat/.test(l)){openCam();return}
+  if(/bilgisayar(a)? bağlan|pc(ye)? bağlan/.test(l)){openPanel("pPc");return}
+  ask(t);
+}
+$("#txt").addEventListener("keydown",e=>{if(e.key==="Enter"){const v=e.target.value.trim();e.target.value="";e.target.blur();handleCommand(v)}});
+
+/* ================= MOD (JARVIS / ULTRON) ================= */
+function applyMode(){document.body.classList.toggle("ultron",mode==="ultron");
+  $("#modeName").textContent=mode==="ultron"?"U L T R O N":"J.A.R.V.I.S";$("#modeBtn").textContent="MOD: "+mode.toUpperCase();
+  document.title=$("#modeName").textContent}
+async function setMode(m){
+  if(m===mode)return;mode=m;store.set("mode",m);
+  $("#app").classList.add("glitch");sfx.mode(m==="ultron");
+  setTimeout(()=>$("#app").classList.remove("glitch"),600);applyMode();
+  await say(m==="ultron"?"Ben Ultron. Barış çağı sona erdi... şakaydı. Dinliyorum.":"Jarvis geri döndü, efendim. Her şey yolunda.");
+}
+$("#modeBtn").onclick=()=>setMode(mode==="jarvis"?"ultron":"jarvis");
+addEventListener("online",()=>$("#netPill").textContent="ÇEVRİMİÇİ");addEventListener("offline",()=>$("#netPill").textContent="ÇEVRİMDIŞI");
+
+/* ================= PANELLER ================= */
+const stacks=[];
+function openPanel(id){sfx.panel();$("#"+id).classList.add("show");stacks.push(id)}
+function closePanel(){const id=stacks.pop();if(!id)return false;$("#"+id).classList.remove("show");
+  if(id==="pCam")stopCam();if(id==="p3d"){stopScan();viewerStop()}if(id==="pPc")stopQr();return true}
+$$("[data-close]").forEach(b=>b.onclick=closePanel);
+window.onBackKey=()=>closePanel();
+$("#bCam").onclick=openCam;$("#b3d").onclick=open3d;$("#bPc").onclick=()=>openPanel("pPc");$("#bSet").onclick=()=>{loadSettings();openPanel("pSet")};
+
+/* --- Kamera --- */
+let camStream=null,facing="environment";
+async function startStream(video,face){
+  const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:face,width:{ideal:3840},height:{ideal:2160}},audio:false});
+  video.srcObject=s;await video.play().catch(()=>{});return s;
+}
+async function openCam(){openPanel("pCam");try{camStream=await startStream($("#camV"),facing);$("#camNote").textContent=""}catch(e){$("#camNote").textContent="Kamera açılamadı: "+e.message}}
+function stopCam(){camStream&&camStream.getTracks().forEach(t=>t.stop());camStream=null}
+$("#camFlip").onclick=async()=>{stopCam();facing=facing==="environment"?"user":"environment";try{camStream=await startStream($("#camV"),facing)}catch(e){}};
+function snap(video,maxW=1280){const c=document.createElement("canvas"),s=Math.min(1,maxW/video.videoWidth);c.width=video.videoWidth*s;c.height=video.videoHeight*s;c.getContext("2d").drawImage(video,0,0,c.width,c.height);return c}
+$("#camAsk").onclick=()=>{const v=$("#camV");if(!v.videoWidth)return;const b=snap(v).toDataURL("image/jpeg",.85).split(",")[1];closePanel();ask("Kameramda gördüğün şeyi kısaca anlat.",b)};
+
+/* --- QR / PC --- */
+let qrStream=null,qrTimer=null;
+function stopQr(){qrTimer&&clearInterval(qrTimer);qrTimer=null;qrStream&&qrStream.getTracks().forEach(t=>t.stop());qrStream=null;$("#qrV").style.display="none"}
+$("#qrScan").onclick=async()=>{
+  if(!("BarcodeDetector" in window)){$("#pcMsg").textContent="Bu cihazda QR okuyucu yok; adresi elle yaz.";return}
+  try{qrStream=await startStream($("#qrV"),"environment");$("#qrV").style.display="block";
+   const det=new BarcodeDetector({formats:["qr_code"]});
+   qrTimer=setInterval(async()=>{try{const r=await det.detect($("#qrV"));if(r[0]){$("#pcUrl").value=r[0].rawValue;stopQr();connectPc()}}catch(e){}},400)
+  }catch(e){$("#pcMsg").textContent="Kamera açılamadı."}
+};
+function connectPc(){let u=$("#pcUrl").value.trim();if(!u)return;if(!/^https?:\/\//.test(u))u="https://"+u;store.set("pcurl",u);$("#pcMsg").textContent="Bağlanılıyor...";location.href=u}
+$("#pcGo").onclick=connectPc;$("#pcUrl").value=store.get("pcurl")||"";
+
+/* --- Ayarlar --- */
+function loadSettings(){const c=cfg();$("#sModel").value=c.model;$("#sTts").value=c.tts;$("#sVoice").value=c.voice;$("#sBass").value=c.bass;$("#sSrc").value=c.src;$("#sConv").value=c.conv}
+$("#sSave").onclick=()=>{saveCfg({model:$("#sModel").value.trim(),tts:$("#sTts").value.trim(),voice:$("#sVoice").value.trim(),bass:Number($("#sBass").value)||0,src:$("#sSrc").value,conv:$("#sConv").value});closePanel()};
+$("#sKey").onclick=()=>{store.set("key","");location.reload()};
+$("#sClear").onclick=()=>{history=[];store.set("hist","[]");$("#log").innerHTML="";closePanel()};
+
+/* ================= 3B TARAMA ================= */
+let scanStream=null,scanTimer=null,frames=[],lastSmall=null,scanName="";
+function open3d(){openPanel("p3d");refreshGallery();$("#scanSetup").style.display="block";$("#scanLive").style.display="none";$("#viewWrap").style.display="none"}
+$("#scanStart").onclick=async()=>{
+  scanName=($("#scanTarget").value.trim()||"nesne").replace(/[^\p{L}\p{N}_-]+/gu,"_");
+  try{scanStream=await startStream($("#scanV"),"environment")}catch(e){alert("Kamera açılamadı: "+e.message);return}
+  $("#scanSetup").style.display="none";$("#scanLive").style.display="block";frames=[];lastSmall=null;
+  say(`Tamam efendim, ${scanName} taranıyor. Nesneyi ortada tutun ve etrafında çok yavaş bir daire çizin. Net kareleri ben seçeceğim.`,false);
+  scanTimer=setInterval(scanTick,450);
+};
+function sharp(c){const x=c.getContext("2d"),w=c.width,h=c.height,d=x.getImageData(0,0,w,h).data;let s=0,s2=0,n=0;
+  for(let y=1;y<h-1;y+=2)for(let i=1;i<w-1;i+=2){const p=(y*w+i)*4,g=d[p]*.3+d[p+1]*.59+d[p+2]*.11,l=d[p-4]*.3+d[p-3]*.59+d[p-2]*.11,r=d[p+4]*.3+d[p+5]*.59+d[p+6]*.11,u=d[p-w*4]*.3+d[p-w*4+1]*.59+d[p-w*4+2]*.11,dn=d[p+w*4]*.3+d[p+w*4+1]*.59+d[p+w*4+2]*.11;
+   const lap=l+r+u+dn-4*g;s+=lap;s2+=lap*lap;n++}return s2/n-(s/n)*(s/n)}
+function diff(a,b){const x=a.getContext("2d").getImageData(0,0,a.width,a.height).data,y=b.getContext("2d").getImageData(0,0,b.width,b.height).data;let t=0;for(let i=0;i<x.length;i+=16)t+=Math.abs(x[i]-y[i]);return t/(x.length/16)}
+const TARGET=70;
+function scanTick(){
+  const v=$("#scanV");if(!v.videoWidth)return;
+  const small=document.createElement("canvas");small.width=96;small.height=Math.round(96*v.videoHeight/v.videoWidth);small.getContext("2d").drawImage(v,0,0,small.width,small.height);
+  const sh=sharp(small);
+  if(sh<18){$("#scanInfo").textContent="BULANIK — YAVAŞLA";return}
+  if(lastSmall&&diff(small,lastSmall)<9){$("#scanInfo").textContent="DAİRE ÇİZMEYE DEVAM ET";return}
+  lastSmall=small;const full=snap(v,1920);frames.push(full.toDataURL("image/jpeg",.92).split(",")[1]);
+  sfx.tick();$("#scanBar").style.width=Math.min(100,frames.length/TARGET*100)+"%";
+  $("#scanInfo").textContent=`KARE ${frames.length}/${TARGET}`;
+  if(frames.length===Math.round(TARGET*.5))say("Yarısı tamam efendim. Devam edin.",false);
+  if(frames.length>=TARGET){finishScan()}
+}
+function stopScan(){scanTimer&&clearInterval(scanTimer);scanTimer=null;scanStream&&scanStream.getTracks().forEach(t=>t.stop());scanStream=null}
+$("#scanStop").onclick=finishScan;
+/* hafif ZIP (sikistirmasiz) */
+function crc32(b){let c,t=crc32.t||(crc32.t=(()=>{const T=[];for(let n=0;n<256;n++){c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[n]=c>>>0}return T})());let r=-1;for(let i=0;i<b.length;i++)r=t[(r^b[i])&255]^(r>>>8);return(r^-1)>>>0}
+function makeZip(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+  for(const f of files){const nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length;
+   const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint32(14,crc,true);h.setUint32(18,sz,true);h.setUint32(22,sz,true);h.setUint16(26,nm.length,true);
+   parts.push(new Uint8Array(h.buffer),nm,f.data);
+   const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint32(16,crc,true);c.setUint32(20,sz,true);c.setUint32(24,sz,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+   cd.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+sz}
+  let cs=0;cd.forEach(p=>cs+=p.length);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cd,new Uint8Array(e.buffer)])}
+function b2u8(b64){const s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+async function finishScan(){
+  if(!scanTimer&&!frames.length)return;stopScan();
+  if(frames.length<12){$("#scanInfo").textContent="Yetersiz kare; tekrar dene.";await say("Yeterli kare toplayamadım efendim. Biraz daha yavaş dönerek tekrar deneyelim.");open3d();return}
+  const ts=new Date().toISOString().replace(/[:T]/g,"-").slice(0,19),name=`${scanName}_${ts}`;
+  const zip=makeZip(frames.map((b,i)=>({name:`${scanName}/kare_${String(i).padStart(3,"0")}.jpg`,data:b2u8(b)})));
+  const buf=new Uint8Array(await zip.arrayBuffer());let bin="";for(let i=0;i<buf.length;i+=0x8000)bin+=String.fromCharCode.apply(null,buf.subarray(i,i+0x8000));
+  let where;if(hasNative)where=Native.saveFile(name+"_tarama.zip","application/zip",btoa(bin));
+  else{const a=document.createElement("a");a.href=URL.createObjectURL(zip);a.download=name+"_tarama.zip";document.body.appendChild(a);a.click();a.remove();where="Download/"+name+"_tarama.zip"}
+  closePanel();
+  await say(where.startsWith("HATA")?`Kayıt başarısız efendim: ${where}`:`Tarama kaydedildi efendim. ${frames.length} net kare, indirilenler klasöründe.`);
+  const fr=frames.slice();frames=[];
+  makeAiModel(scanName,fr);
+}
+/* ===== Kayitli modeller (uygulama ici, IndexedDB) ===== */
+const DB=()=>new Promise((res,rej)=>{const r=indexedDB.open("jarvis3d",1);r.onupgradeneeded=()=>r.result.createObjectStore("m",{keyPath:"id"});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function dbPut(rec){const d=await DB();return new Promise((res,rej)=>{const t=d.transaction("m","readwrite");t.objectStore("m").put(rec);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+async function dbAll(){const d=await DB();return new Promise((res,rej)=>{const q=d.transaction("m").objectStore("m").getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+async function dbDel(id){const d=await DB();return new Promise(res=>{const t=d.transaction("m","readwrite");t.objectStore("m").delete(id);t.oncomplete=()=>res()})}
+async function refreshGallery(){
+  const g=$("#gallery");try{const all=(await dbAll()).sort((a,b)=>b.t-a.t);
+   if(!all.length){g.textContent="Henüz model yok.";return}
+   g.innerHTML="";all.forEach(m=>{const r=document.createElement("div");r.className="row";r.style.cssText="align-items:center;margin:6px 0";
+    const o=document.createElement("div");o.className="btn";o.style.margin="0";o.textContent="⬡ "+m.name;
+    o.onclick=async()=>{$("#scanSetup").style.display="none";$("#viewWrap").style.display="block";try{await viewerLoad(m.blob,m.ext)}catch(e){alert("Açılamadı: "+e.message)}};
+    const d=document.createElement("div");d.className="btn";d.style.margin="0";d.textContent="SİL";d.onclick=async()=>{await dbDel(m.id);refreshGallery()};
+    r.append(o,d);g.appendChild(r)})}catch(e){g.textContent="Galeri açılamadı."}
+}
+/* ===== Yapay zeka ile 3B model (kameradan alinan karelerden; YAKLASIK / dusuk poligon) ===== */
+const SHAPES="box [genişlik,yükseklik,derinlik] | sphere [yarıçap] | cylinder [yarıçap,yükseklik] | cone [yarıçap,yükseklik] | torus [büyükYarıçap,tüpYarıçap] | capsule [yarıçap,uzunluk]";
+async function makeAiModel(name,fr){
+  const key=store.get("key"),c=cfg();if(!fr.length)return;
+  const pick=[];const n=Math.min(6,fr.length);for(let i=0;i<n;i++)pick.push(fr[Math.floor(i*(fr.length-1)/Math.max(1,n-1))]);
+  setStatus("3B MODEL ÜRETİLİYOR...");targetLevel=.4;say("Kareleri inceliyorum efendim, 3B modeli kuruyorum. Bu birkaç on saniye sürebilir.",false);
+  try{
+   const parts=[{text:`Bu fotoğraflar "${name}" nesnesini farklı açılardan gösteriyor. Nesnenin GERÇEK ÖLÇÜSÜNDE (metre), y yukarı, tabanı y=0 ve merkezi x=0,z=0 olacak şekilde, tüm yüzleri (görünmeyen arka/alt/üst dahil, simetriyle tamamlayarak) kapalı ve düzgün bir 3B modelini yalnızca şu ilkellerle tarif et: ${SHAPES}. En fazla 120 parça kullan; parçalar birbirine temas etsin, boşluk/havada asılı parça olmasın, gereksiz parça ekleme. Yanıtı YALNIZCA şu JSON olarak ver: {"parts":[{"type":"box","size":[..],"pos":[x,y,z],"rot":[derece,derece,derece],"color":"#rrggbb"}]}`}];
+   pick.forEach(b=>parts.push({inlineData:{mimeType:"image/jpeg",data:b}}));
+   const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${c.model}:generateContent?key=${encodeURIComponent(key)}`,{method:"POST",headers:{"Content-Type":"application/json"},
+     body:JSON.stringify({contents:[{role:"user",parts}],generationConfig:{temperature:.3,maxOutputTokens:16000,responseMimeType:"application/json"}})});
+   if(!r.ok)throw new Error("Model isteği başarısız: "+r.status);
+   const j=await r.json();const txt=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("");
+   const spec=JSON.parse(txt.replace(/```json|```/g,"").trim());if(!spec.parts?.length)throw new Error("Boş model");
+   const T=await import("three"),{GLTFExporter}=await import("three/addons/exporters/GLTFExporter.js");
+   const g=new T.Group();const num=(a,i,d)=>Number.isFinite(a?.[i])?a[i]:d;
+   for(const p of spec.parts.slice(0,160)){
+     const z=p.size||[1],t=p.type;let geo;
+     if(t==="sphere")geo=new T.SphereGeometry(num(z,0,.1),48,32);
+     else if(t==="cylinder")geo=new T.CylinderGeometry(num(z,0,.1),num(z,0,.1),num(z,1,.2),48);
+     else if(t==="cone")geo=new T.ConeGeometry(num(z,0,.1),num(z,1,.2),48);
+     else if(t==="torus")geo=new T.TorusGeometry(num(z,0,.2),num(z,1,.05),24,64);
+     else if(t==="capsule")geo=new T.CapsuleGeometry(num(z,0,.1),num(z,1,.2),12,32);
+     else geo=new T.BoxGeometry(num(z,0,.2),num(z,1,.2),num(z,2,.2));
+     const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:/^#[0-9a-f]{6}$/i.test(p.color)?p.color:"#888888",roughness:.55,metalness:.2}));
+     m.position.set(num(p.pos,0,0),num(p.pos,1,0),num(p.pos,2,0));
+     m.rotation.set(num(p.rot,0,0)*Math.PI/180,num(p.rot,1,0)*Math.PI/180,num(p.rot,2,0)*Math.PI/180);g.add(m)}
+   const glb=await new Promise((res,rej)=>new GLTFExporter().parse(g,res,rej,{binary:true}));
+   const blob=new Blob([glb],{type:"model/gltf-binary"});const fname=`${name}_${Date.now()}.glb`;
+   await dbPut({id:fname,name:name,ext:"glb",t:Date.now(),blob});
+   if(hasNative){const u8=new Uint8Array(glb);let b="";for(let i=0;i<u8.length;i+=0x8000)b+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));Native.saveFile(fname,"model/gltf-binary",btoa(b))}
+   else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();a.remove()}
+   setStatus("HAZIR");open3d();$("#scanSetup").style.display="none";$("#viewWrap").style.display="block";await viewerLoad(blob,"glb");
+   say(`Model hazır ve kaydedildi efendim. ${spec.parts.length} parçadan oluşuyor; parmağınızla döndürebilirsiniz.`,false);
+  }catch(e){setStatus("HAZIR");say("Model üretilemedi efendim: "+e.message,false)}
+}
+/* 3B gorüntüleyici (three.js, 360 derece) */
+let V=null;
+$("#viewOpen").onclick=()=>$("#modelFile").click();
+$("#modelFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  $("#scanSetup").style.display="none";$("#viewWrap").style.display="block";
+  try{await viewerLoad(f,f.name.split('.').pop())}catch(err){alert("Model açılamadı: "+err.message+" (internet gerekir: three.js)");$("#viewWrap").style.display="none";$("#scanSetup").style.display="block"}
+  e.target.value=""};
+async function viewerLoad(file,ext){
+  const T=await import("three"),{OrbitControls}=await import("three/addons/controls/OrbitControls.js");
+  viewerStop();const el=$("#viewer");el.innerHTML="";
+  const sc=new T.Scene(),cam=new T.PerspectiveCamera(45,el.clientWidth/el.clientHeight,.01,2000),rd=new T.WebGLRenderer({antialias:true,alpha:true});
+  rd.setPixelRatio(Math.min(devicePixelRatio,3));rd.setSize(el.clientWidth,el.clientHeight);el.appendChild(rd.domElement);
+  sc.add(new T.HemisphereLight(0xffffff,0x223344,1.6));const dl=new T.DirectionalLight(0xffffff,2);dl.position.set(3,5,4);sc.add(dl);
+  const url=URL.createObjectURL(file);ext=(ext||file.name.split(".").pop()).toLowerCase();let obj;
+  if(ext==="obj"){const{OBJLoader}=await import("three/addons/loaders/OBJLoader.js");obj=await new OBJLoader().loadAsync(url)}
+  else{const{GLTFLoader}=await import("three/addons/loaders/GLTFLoader.js");obj=(await new GLTFLoader().loadAsync(url)).scene}
+  const box=new T.Box3().setFromObject(obj),ctr=box.getCenter(new T.Vector3()),sz=box.getSize(new T.Vector3()).length();
+  obj.position.sub(ctr);sc.add(obj);cam.position.set(sz*.6,sz*.35,sz*.9);
+  const ctl=new OrbitControls(cam,rd.domElement);ctl.enableDamping=true;ctl.autoRotate=true;ctl.autoRotateSpeed=1.2;ctl.minDistance=sz*.05;ctl.maxDistance=sz*6;
+  let run=true,wire=false;(function f(){if(!run)return;ctl.update();rd.render(sc,cam);requestAnimationFrame(f)})();
+  V={stop(){run=false;rd.dispose();el.innerHTML=""},wire(){wire=!wire;obj.traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.wireframe=wire)})},rot(){ctl.autoRotate=!ctl.autoRotate}};
+}
+function viewerStop(){V&&V.stop();V=null}
+$("#vWire").onclick=()=>V&&V.wire();$("#vRot").onclick=()=>V&&V.rot();
+$("#vBack").onclick=()=>{viewerStop();$("#viewWrap").style.display="none";$("#scanSetup").style.display="block"};
+
+document.addEventListener('click',()=>{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{})},{once:true});
+</script>
+<script src="tools.js"></script>
+<script>boot();</script>
+</body></html>

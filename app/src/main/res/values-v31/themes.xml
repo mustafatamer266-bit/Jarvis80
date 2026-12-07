@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.Jarvis" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/jarvis_bg</item>
+        <item name="android:statusBarColor">@color/jarvis_bg</item>
+        <item name="android:navigationBarColor">@color/jarvis_bg</item>
+        <item name="android:windowSplashScreenBackground">@color/jarvis_bg</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_arc_reactor</item>
+    </style>
+</resources>
